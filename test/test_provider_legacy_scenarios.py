@@ -16,6 +16,7 @@ def _load_provider_module(monkeypatch):
         build_client=lambda **_kwargs: object(),
         download_album=lambda *_args, **_kwargs: ({}, True),
         get_album_detail=lambda *_args, **_kwargs: {},
+        get_album_cover_url=lambda album_id: f"https://covers.example/{album_id}.jpg",
         get_favorite_comics=lambda **_kwargs: {"comics": []},
         get_favorite_comics_full=lambda **_kwargs: {"comics": []},
         search_comics=lambda *_args, **_kwargs: {"results": [], "page_count": 1},
@@ -43,6 +44,23 @@ def test_get_search_client_requires_credentials(monkeypatch):
 
     with pytest.raises(RuntimeError, match="未配置账号或密码"):
         provider._get_search_client({"enabled": True, "username": "", "password": ""})
+
+
+def test_search_result_uses_jm_cover_url_generator(monkeypatch):
+    module = _load_provider_module(monkeypatch)
+
+    result = module.JMComicProvider._convert_basic_to_meta_format(
+        [{"album_id": "1416016", "title": "test"}]
+    )
+
+    assert result["albums"][0]["cover_url"] == "https://covers.example/1416016.jpg"
+
+
+def test_cover_asset_uses_jm_cover_url_generator(monkeypatch):
+    module = _load_provider_module(monkeypatch)
+    provider = _build_provider(module)
+
+    assert provider._get_cover_url("1416016") == "https://covers.example/1416016.jpg"
 
 
 def test_get_search_client_uses_api_login_and_returns_username(monkeypatch):

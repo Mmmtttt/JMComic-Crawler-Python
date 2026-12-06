@@ -31,6 +31,7 @@ from jmcomic_api import (
     build_client as build_jm_client,
     download_album as jm_download_album,
     get_album_detail,
+    get_album_cover_url as jm_get_album_cover_url,
     get_favorite_comics,
     get_favorite_comics_full,
     search_comics,
@@ -114,7 +115,7 @@ class JMComicProvider(ProtocolProvider):
                     "title_jp": "",
                     "author": author,
                     "pages": 0,
-                    "cover_url": f"https://cdn-msp3.18comic.vip/media/albums/{album_id}.jpg",
+                    "cover_url": jm_get_album_cover_url(album_id),
                     "album_url": "",
                     "tags": tags,
                     "category_tags": [],
@@ -265,7 +266,7 @@ class JMComicProvider(ProtocolProvider):
 
     @staticmethod
     def _get_cover_url(album_id: str) -> str:
-        return f"https://cdn-msp3.18comic.vip/media/albums/{album_id}.jpg"
+        return jm_get_album_cover_url(album_id)
 
     @staticmethod
     def _get_image_url(album_id: str, page: int) -> str:

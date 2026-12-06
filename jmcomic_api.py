@@ -33,6 +33,11 @@ _config = None
 _client = None
 _option = None
 
+
+def get_album_cover_url(album_id: str) -> str:
+    """Build a cover URL from the JM library's currently supported image domains."""
+    return jmcomic.JmcomicText.get_album_cover_url(album_id)
+
 try:
     import android_runtime
 except Exception:
@@ -324,7 +329,7 @@ def get_album_detail(album_id: int or str, client: jmcomic.JmHtmlClient = None) 
         "title_jp": getattr(album, 'name_jp', ""),
         "author": album.author if album.author else "未知",
         "pages": total_pages,
-        "cover_url": f"https://cdn-msp3.18comic.vip/media/albums/{album.id}.jpg",
+        "cover_url": get_album_cover_url(album.id),
         "album_url": f"https://18comic.vip/album/{album.id}",
         "tags": list(album.tags) if album.tags else [],
         "category_tags": list(album.category_tags) if hasattr(album, 'category_tags') and album.category_tags else [],

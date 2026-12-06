@@ -3,7 +3,7 @@
   "plugin": {
     "id": "comic.jmcomic",
     "name": "JMComic",
-    "version": "1.0.2",
+    "version": "1.0.3",
     "entrypoint": "./ultimate_provider.py:JMComicProvider",
     "config_key": "jmcomic"
   },
@@ -99,6 +99,25 @@
     ]
   },
   "resource_policy": {
+    "assets": {
+      "cover": {
+        "request_profiles": [
+          {
+            "match_hosts": [
+              "cdn-msp.jmapiproxy1.cc",
+              "cdn-msp.jmapiproxy2.cc",
+              "cdn-msp2.jmapiproxy2.cc",
+              "cdn-msp3.jmapiproxy2.cc",
+              "cdn-msp.jmapinodeudzn.net",
+              "cdn-msp3.jmapinodeudzn.net"
+            ],
+            "path_prefixes": ["/media/albums/"],
+            "referer": "https://18comic.vip/",
+            "frontend_proxy": true
+          }
+        ]
+      }
+    },
     "import": {
       "detail_max_workers": 3
     }
