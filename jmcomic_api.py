@@ -471,8 +471,8 @@ def download_album(album_id: int or str, download_dir: str = None,
             android_runtime.append_download_log(download_dir, f"album.download.error album_id={album_id} error={exc!r}")
         raise
     
-    success = not downloader.has_download_failures
     local_pages = get_local_progress(album_id, download_dir)
+    success = bool(downloader.all_success and local_pages > 0)
     if android_runtime:
         android_runtime.append_download_log(
             download_dir,

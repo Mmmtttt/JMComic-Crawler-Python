@@ -1,4 +1,5 @@
 from threading import Lock
+from urllib.parse import urlsplit
 
 from .jm_client_interface import *
 
@@ -56,6 +57,7 @@ class AbstractJmClient(
                            domain_index=0,
                            retry_count=0,
                            is_image=False,
+                           ts=None,
                            **kwargs,
                            ):
         """
@@ -77,6 +79,7 @@ class AbstractJmClient(
                                               request,
                                               url,
                                               is_image,
+                                              ts=ts,
                                               **kwargs,
                                               )
 
@@ -110,7 +113,7 @@ class AbstractJmClient(
         try:
             resp = request(url, **kwargs)
             # 在最后返回之前，还可以判断resp是否重试
-            resp = self.raise_if_resp_should_retry(resp, is_image)
+            resp = self.raise_if_resp_should_retry(resp, is_image, ts=ts)
             return resp
         except Exception as e:
             if self.retry_times == 0:
@@ -119,12 +122,12 @@ class AbstractJmClient(
             self.before_retry(e, kwargs, retry_count, url)
 
         if retry_count < self.retry_times:
-            return self.request_with_retry(request, url_backup, domain_index, retry_count + 1, is_image, **kwargs)
+            return self.request_with_retry(request, url_backup, domain_index, retry_count + 1, is_image, ts=ts, **kwargs)
         else:
-            return self.request_with_retry(request, url_backup, domain_index + 1, 0, is_image, **kwargs)
+            return self.request_with_retry(request, url_backup, domain_index + 1, 0, is_image, ts=ts, **kwargs)
 
     # noinspection PyMethodMayBeStatic
-    def raise_if_resp_should_retry(self, resp, is_image):
+    def raise_if_resp_should_retry(self, resp, is_image, ts=None):
         """
         依然是回调，在最后返回之前，还可以判断resp是否重试
         """
@@ -877,9 +880,9 @@ class JmApiClient(AbstractJmClient):
         ts = self.decide_headers_and_ts(kwargs, url)
 
         if get:
-            resp = self.get(url, **kwargs)
+            resp = self.get(url, ts=ts, **kwargs)
         else:
-            resp = self.post(url, **kwargs)
+            resp = self.post(url, ts=ts, **kwargs)
 
         resp = JmApiResp(resp, ts)
 
@@ -935,7 +938,7 @@ class JmApiClient(AbstractJmClient):
         # 2. 是否是特殊的内容
         # 暂无
 
-    def raise_if_resp_should_retry(self, resp, is_image):
+    def raise_if_resp_should_retry(self, resp, is_image, ts=None):
         """
         该方法会判断resp返回值是否是json格式，
         如果不是，大概率是禁漫内部异常，需要进行重试
@@ -960,6 +963,16 @@ class JmApiClient(AbstractJmClient):
         if self.API_SCRAMBLE in url:
             # /chapter_view_template 这个接口不是返回json数据，不做检查
             return resp
+
+        if ts is not None and urlsplit(url).path.rstrip('/') == self.API_CHAPTER:
+            api_resp = JmApiResp(resp, ts)
+            if api_resp.is_success and api_resp.encoded_data:
+                try:
+                    chapter = api_resp.res_data
+                except Exception:
+                    chapter = None
+                if isinstance(chapter, dict) and chapter.get('name') is not None and not chapter.get('images'):
+                    ExceptionTool.raises_resp('章节返回数据不完整，强制重试！', resp)
 
         text = resp.text
         for char in text:

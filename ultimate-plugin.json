@@ -3,7 +3,7 @@
   "plugin": {
     "id": "comic.jmcomic",
     "name": "JMComic",
-    "version": "1.0.0",
+    "version": "1.0.2",
     "entrypoint": "./ultimate_provider.py:JMComicProvider",
     "config_key": "jmcomic"
   },

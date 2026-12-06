@@ -1260,6 +1260,7 @@ class AdvancedRetryPlugin(JmOptionPlugin):
                            request: Callable,
                            url: str,
                            is_image: bool,
+                           ts=None,
                            **kwargs,
                            ):
         """
@@ -1281,7 +1282,7 @@ class AdvancedRetryPlugin(JmOptionPlugin):
                 client.update_request_with_specify_domain(kwargs, None, is_image)
 
             resp = request(url_to_use, **kwargs)
-            resp = client.raise_if_resp_should_retry(resp, is_image)
+            resp = client.raise_if_resp_should_retry(resp, is_image, ts=ts)
             return resp
 
         retry_domain_max_times: int = self.retry_config['retry_domain_max_times']
